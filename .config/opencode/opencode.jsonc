@@ -1,5 +1,23 @@
 {
   "$schema": "https://opencode.ai/config.json",
+  "skills": ["~/.local/share/agenix/skills"],
+  "mcp": {
+    "servers": {
+      "chrome-devtools": {
+        "type": "local",
+        "command": [
+          "npx",
+          "-y",
+          "chrome-devtools-mcp@1.13.0",
+          "--headless",
+          "--isolated",
+          "--no-usage-statistics",
+          "--no-performance-crux",
+        ],
+        "disabled": false,
+      },
+    },
+  },
   "websearch": {
     "provider": "tavily",
   },
