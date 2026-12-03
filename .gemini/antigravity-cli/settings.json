@@ -1,0 +1,26 @@
+{
+  "agentMode": "auto",
+  "enableTerminalSandbox": true,
+  "toolPermission": "proceed-in-sandbox",
+  "permissions": {
+    "allow": [
+      "command(git)",
+      "command(gh)",
+      "read_url(github.com)",
+      "read_url(api.github.com)",
+      "read_url(githubusercontent.com)"
+    ],
+    "ask": [
+      "command(git push --force)",
+      "command(git push -f)",
+      "command(git reset --hard)",
+      "command(git clean)",
+      "command(git branch -D)",
+      "command(git rebase)",
+      "command(gh pr merge)",
+      "command(gh repo delete)",
+      "command(gh release delete)"
+    ],
+    "deny": ["command(sudo)"]
+  }
+}
