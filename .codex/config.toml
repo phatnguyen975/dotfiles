@@ -1,26 +1,48 @@
+# ==================================================
 # Execution and Approvals
+# ==================================================
+
 approval_policy = "on-request"
+approvals_reviewer = "user"
 default_permissions = "development"
 
-# Terminal Interface
-[tui]
-screen_reader_detection_done = true
-status_line = ["model-with-reasoning", "current-dir", "thread-name", "context-used", "five-hour-limit"]
-status_line_use_colors = true
-
+# ==================================================
 # Model and Reasoning
+# ==================================================
+
 model_reasoning_effort = "medium"
 model_reasoning_summary = "auto"
+web_search = "live"
 
+# ==================================================
+# Terminal Interface
+# ==================================================
+
+[tui]
+screen_reader_detection_done = true
+status_line_use_colors = true
+
+status_line = [
+    "model-with-reasoning",
+    "current-dir",
+    "thread-name",
+    "context-used",
+    "five-hour-limit",
+]
+
+# ==================================================
 # Permission Profile
+# ==================================================
+
 [permissions.development]
-description = "Secure development workspace with human approval"
+description = "High-autonomy development with human approval"
 extends = ":workspace"
 
+# ==================================================
 # Filesystem Permissions
-[permissions.development.filesystem]
-glob_scan_max_depth = 5
+# ==================================================
 
+[permissions.development.filesystem]
 "~/.ssh" = "deny"
 "~/.gnupg" = "deny"
 "~/.aws" = "deny"
@@ -30,29 +52,59 @@ glob_scan_max_depth = 5
 "~/.docker/config.json" = "deny"
 "~/.git-credentials" = "deny"
 "~/.netrc" = "deny"
+"~/.npmrc" = "deny"
+"~/.pypirc" = "deny"
 "~/.codex/auth.json" = "deny"
+"~/.codex/config.toml" = "read"
+"~/.codex/AGENTS.md" = "read"
+"~/.codex/rules" = "read"
+
+# ==================================================
+# Workspace Permissions
+# ==================================================
 
 [permissions.development.filesystem.":workspace_roots"]
+"." = "write"
 "**/.env" = "deny"
 "**/.env.*" = "deny"
 "**/*.pem" = "deny"
 "**/*.key" = "deny"
 "**/*.p12" = "deny"
 "**/*.pfx" = "deny"
+"**/id_rsa" = "deny"
+"**/id_ed25519" = "deny"
+"**/.git-credentials" = "deny"
 
+# ==================================================
 # Network Permissions
-[permissions.development.network]
-enabled = false
+# ==================================================
 
+[permissions.development.network]
+enabled = true
+
+[permissions.development.network.domains]
+"*" = "allow"
+
+# ==================================================
 # Shell Environment
+# ==================================================
+
 [shell_environment_policy]
 inherit = "all"
 ignore_default_excludes = false
 
-[shell_environment_policy.filters]
-"*PASSWORD*" = "exclude"
-"*PASSWD*" = "exclude"
-"*CREDENTIAL*" = "exclude"
-"*PRIVATE_KEY*" = "exclude"
-"SSH_AUTH_SOCK" = "exclude"
-"DATABASE_URL" = "exclude"
+exclude = [
+    "*PASSWORD*",
+    "*PASSWD*",
+    "*SECRET*",
+    "*TOKEN*",
+    "*CREDENTIAL*",
+    "*API_KEY*",
+    "*ACCESS_KEY*",
+    "*PRIVATE_KEY*",
+    "SSH_AUTH_SOCK",
+    "DATABASE_URL",
+    "DB_URL",
+    "REDIS_URL",
+    "MONGODB_URI",
+]

@@ -1,21 +1,125 @@
-# Git Operations
+# ==================================================
+# FORBIDDEN OPERATIONS
+# ==================================================
+
+# Privilege escalation
 
 prefix_rule(
-    pattern = ["git", ["commit", "push", "merge", "rebase", "tag"]],
-    decision = "prompt",
-    justification = "Git history and remote changes require human approval.",
+    pattern = [["sudo", "su", "doas", "runas", "gsudo"]],
+    decision = "forbidden",
+    justification = "Operating-system privilege escalation is prohibited.",
 )
+
+prefix_rule(
+    pattern = ["Start-Process", "-Verb", "RunAs"],
+    decision = "forbidden",
+    justification = "Elevated Windows processes are prohibited.",
+)
+
+# Operating-system power operations
+
+prefix_rule(
+    pattern = [[
+        "shutdown",
+        "shutdown.exe",
+        "reboot",
+        "poweroff",
+        "halt",
+        "Restart-Computer",
+        "Stop-Computer",
+    ]],
+    decision = "forbidden",
+    justification = "System power operations are prohibited.",
+)
+
+# Disk and partition operations
+
+prefix_rule(
+    pattern = [[
+        "mkfs",
+        "mkfs.ext4",
+        "mkfs.xfs",
+        "mkfs.btrfs",
+        "fdisk",
+        "parted",
+        "wipefs",
+        "diskpart",
+        "diskpart.exe",
+        "format.com",
+        "Format-Volume",
+        "Clear-Disk",
+        "Remove-Partition",
+    ]],
+    decision = "forbidden",
+    justification = "Disk formatting and partition destruction are prohibited.",
+)
+
+# Destructive Git operations
 
 prefix_rule(
     pattern = ["git", "reset", "--hard"],
     decision = "forbidden",
-    justification = "Preserve existing user changes.",
+    justification = "Forcefully discarding working-tree changes is prohibited.",
+    match = [
+        "git reset --hard",
+        "git reset --hard HEAD",
+    ],
 )
 
 prefix_rule(
-    pattern = ["git", "clean"],
+    pattern = ["git", "push", ["--force", "-f"]],
+    decision = "forbidden",
+    justification = "Force pushes are prohibited.",
+)
+
+prefix_rule(
+    pattern = ["git", "checkout", "."],
+    decision = "forbidden",
+    justification = "Bulk discarding working-tree changes is prohibited.",
+)
+
+prefix_rule(
+    pattern = ["git", "restore", "."],
+    decision = "forbidden",
+    justification = "Bulk discarding working-tree changes is prohibited.",
+)
+
+# Destructive infrastructure operations
+
+prefix_rule(
+    pattern = [["terraform", "tofu"], "destroy"],
+    decision = "forbidden",
+    justification = "Infrastructure destruction is prohibited.",
+)
+
+prefix_rule(
+    pattern = ["kubectl", "delete", ["namespace", "namespaces", "ns"]],
+    decision = "forbidden",
+    justification = "Kubernetes namespace deletion is prohibited.",
+)
+
+# ==================================================
+# OPERATIONS REQUIRING HUMAN APPROVAL
+# ==================================================
+
+# Git history and remote operations
+
+prefix_rule(
+    pattern = ["git", [
+        "commit",
+        "push",
+        "merge",
+        "rebase",
+        "reset",
+        "clean",
+        "tag",
+        "revert",
+        "cherry-pick",
+        "filter-branch",
+        "filter-repo",
+    ]],
     decision = "prompt",
-    justification = "Removing untracked files requires human approval.",
+    justification = "Git history or remote changes require human approval.",
 )
 
 prefix_rule(
@@ -24,29 +128,123 @@ prefix_rule(
     justification = "Branch deletion requires human approval.",
 )
 
-# Filesystem Operations
-
 prefix_rule(
-    pattern = ["rm"],
+    pattern = ["git", "stash", ["drop", "clear"]],
     decision = "prompt",
-    justification = "File deletion requires human approval.",
-)
-
-# System Operations
-
-prefix_rule(
-    pattern = [["sudo", "su", "doas"]],
-    decision = "forbidden",
-    justification = "Privilege escalation is prohibited.",
+    justification = "Deleting stashed changes requires human approval.",
 )
 
 prefix_rule(
-    pattern = [["shutdown", "reboot", "poweroff"]],
-    decision = "forbidden",
-    justification = "System power operations are prohibited.",
+    pattern = ["git", "remote", ["add", "remove", "set-url"]],
+    decision = "prompt",
+    justification = "Remote configuration changes require human approval.",
 )
 
-# Infrastructure Operations
+prefix_rule(
+    pattern = ["git", "config", ["--global", "--system"]],
+    decision = "prompt",
+    justification = "Global Git configuration requires human approval.",
+)
+
+# GitHub remote operations
+
+prefix_rule(
+    pattern = ["gh", "repo", ["delete", "archive", "rename"]],
+    decision = "prompt",
+    justification = "Remote repository changes require human approval.",
+)
+
+prefix_rule(
+    pattern = ["gh", "pr", ["create", "merge", "close"]],
+    decision = "prompt",
+    justification = "Pull request mutations require human approval.",
+)
+
+prefix_rule(
+    pattern = ["gh", "release", ["create", "delete", "edit"]],
+    decision = "prompt",
+    justification = "Release changes require human approval.",
+)
+
+# Filesystem deletion
+
+prefix_rule(
+    pattern = [[
+        "rm",
+        "rmdir",
+        "unlink",
+        "del",
+        "erase",
+        "rd",
+        "Remove-Item",
+        "Clear-Content",
+        "ri",
+    ]],
+    decision = "prompt",
+    justification = "Potentially destructive file operations require human approval.",
+)
+
+# Filesystem permissions and ownership
+
+prefix_rule(
+    pattern = [[
+        "chmod",
+        "chown",
+        "chgrp",
+        "icacls",
+        "icacls.exe",
+        "takeown",
+        "takeown.exe",
+        "Set-Acl",
+    ]],
+    decision = "prompt",
+    justification = "Permission and ownership changes require human approval.",
+)
+
+# Global package installations
+
+prefix_rule(
+    pattern = ["npm", ["install", "i", "add"], ["-g", "--global"]],
+    decision = "prompt",
+    justification = "Global package installation requires human approval.",
+)
+
+prefix_rule(
+    pattern = ["pnpm", ["add", "install"], ["-g", "--global"]],
+    decision = "prompt",
+    justification = "Global package installation requires human approval.",
+)
+
+prefix_rule(
+    pattern = ["yarn", "global"],
+    decision = "prompt",
+    justification = "Global package changes require human approval.",
+)
+
+prefix_rule(
+    pattern = [[
+        "apt",
+        "apt-get",
+        "dnf",
+        "yum",
+        "pacman",
+        "winget",
+        "choco",
+        "scoop",
+        "msiexec",
+        "msiexec.exe",
+    ]],
+    decision = "prompt",
+    justification = "System package operations require human approval.",
+)
+
+prefix_rule(
+    pattern = ["brew", ["install", "uninstall", "upgrade"]],
+    decision = "prompt",
+    justification = "System package changes require human approval.",
+)
+
+# Docker operations
 
 prefix_rule(
     pattern = ["docker", "system", "prune"],
@@ -61,19 +259,118 @@ prefix_rule(
 )
 
 prefix_rule(
-    pattern = [["terraform", "tofu"], ["apply", "destroy"]],
+    pattern = ["docker", "compose", ["down", "rm"]],
+    decision = "prompt",
+    justification = "Stopping or removing compose resources requires human approval.",
+)
+
+prefix_rule(
+    pattern = ["docker", ["rm", "rmi", "push"]],
+    decision = "prompt",
+    justification = "Docker resource removal or publishing requires human approval.",
+)
+
+prefix_rule(
+    pattern = ["docker", "container", ["rm", "prune"]],
+    decision = "prompt",
+    justification = "Docker container removal requires human approval.",
+)
+
+prefix_rule(
+    pattern = ["docker", "image", ["rm", "prune"]],
+    decision = "prompt",
+    justification = "Docker image removal requires human approval.",
+)
+
+# Infrastructure
+
+prefix_rule(
+    pattern = [["terraform", "tofu"], "apply"],
     decision = "prompt",
     justification = "Infrastructure changes require human approval.",
 )
 
 prefix_rule(
-    pattern = ["kubectl", ["apply", "delete", "replace", "patch", "edit", "scale"]],
+    pattern = ["kubectl", [
+        "apply",
+        "delete",
+        "replace",
+        "patch",
+        "edit",
+        "scale",
+        "drain",
+        "cordon",
+        "uncordon",
+    ]],
     decision = "prompt",
-    justification = "Cluster modifications require human approval.",
+    justification = "Kubernetes mutations require human approval.",
 )
 
 prefix_rule(
-    pattern = ["helm", ["install", "upgrade", "uninstall", "rollback"]],
+    pattern = ["helm", [
+        "install",
+        "upgrade",
+        "uninstall",
+        "rollback",
+    ]],
     decision = "prompt",
     justification = "Deployment changes require human approval.",
+)
+
+# Database utilities
+
+prefix_rule(
+    pattern = [["dropdb", "dropuser"]],
+    decision = "prompt",
+    justification = "Database or database-user removal requires human approval.",
+)
+
+# Deployment
+
+prefix_rule(
+    pattern = ["vercel", "--prod"],
+    decision = "prompt",
+    justification = "Production deployment requires human approval.",
+)
+
+prefix_rule(
+    pattern = ["firebase", "deploy"],
+    decision = "prompt",
+    justification = "Deployment requires human approval.",
+)
+
+prefix_rule(
+    pattern = ["npm", "publish"],
+    decision = "prompt",
+    justification = "Package publishing requires human approval.",
+)
+
+# Windows system configuration
+
+prefix_rule(
+    pattern = [["reg", "reg.exe"], ["add", "delete", "import"]],
+    decision = "prompt",
+    justification = "Windows registry modifications require human approval.",
+)
+
+prefix_rule(
+    pattern = [[
+        "Set-ExecutionPolicy",
+        "Set-MpPreference",
+        "Add-MpPreference",
+        "Remove-MpPreference",
+    ]],
+    decision = "forbidden",
+    justification = "Changing operating-system security policy is prohibited.",
+)
+
+prefix_rule(
+    pattern = [[
+        "Stop-Service",
+        "Restart-Service",
+        "Set-Service",
+        "Remove-Service",
+    ]],
+    decision = "prompt",
+    justification = "System service changes require human approval.",
 )
