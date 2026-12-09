@@ -43,6 +43,8 @@ extends = ":workspace"
 # ==================================================
 
 [permissions.development.filesystem]
+glob_scan_max_depth = 5
+
 "~/.ssh" = "deny"
 "~/.gnupg" = "deny"
 "~/.aws" = "deny"
